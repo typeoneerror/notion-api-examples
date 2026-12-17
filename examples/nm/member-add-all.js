@@ -6,15 +6,19 @@ const { notion } = require('../shared');
 const { addCircleMember, addToAccessGroup, findCircleMember } = require('../shared/circle');
 const { removeConvertkitTag } = require('../shared/convertkit');
 const { yargs, RED_COLOR } = require('../shared/scim');
-const { addMemberToGroup, findOrProvisionUser } = require('./shared');
+const { addMemberToGroup, findOrProvisionUser, groupKeyToId } = require('./shared');
 
-// TODO: use group keys here
+const groupKeys = Object.keys(groupKeyToId);
+
 const argv = yargs
   .option('groupId', {
     alias: 'g',
     describe: 'The ID of the group to add the User to',
-    demand: true,
-    default: '7d3e5712-a873-43a8-a4b5-2ab138a9e2ea',
+  })
+  .option('groupKey', {
+    alias: 'k',
+    describe: `Group key (${groupKeys.join(' or ')})`,
+    choices: groupKeys,
   })
   .option('email', {
     alias: 'e',
@@ -28,6 +32,8 @@ const argv = yargs
 (async () => {
   const email = argv.email;
   const circleEmail = argv.circle || email;
+  const groupKey = argv.groupKey || 'nm';
+  const groupId = argv.groupId || groupKeyToId[groupKey];
 
   // Add to Notion as Member
   const user = await findOrProvisionUser(email);
@@ -37,7 +43,7 @@ const argv = yargs
   }
 
   // Add to Notion Mastery Group
-  await addMemberToGroup(argv.groupId, user.id);
+  await addMemberToGroup(groupId, user.id);
 
   // Invite to Circle
   let circleMember = await findCircleMember(circleEmail);

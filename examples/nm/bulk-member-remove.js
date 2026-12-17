@@ -51,6 +51,7 @@ async function removeMember(user, complete = false) {
       await removeMemberFromGroup(groupKeyToId.nm, NMID);
       // Notion Mastery Membership
       await removeMemberFromGroup(groupKeyToId.membership, NMID);
+      await removeMemberFromGroup(groupKeyToId.m2, NMID);
       // Architecting Workspaces
       await removeMemberFromGroup(groupKeyToId.aw, NMID);
     }
